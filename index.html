@@ -76,6 +76,8 @@ th{background:#f2f5fa;color:var(--navy);position:sticky;top:0}
 <section id="adminPanel" class="panel hidden">
   <div class="topbar"><div><h2>Administrator Dashboard</h2><p class="muted">Candidate performance and examination records</p></div><button class="secondary" id="adminLogoutBtn" type="button">Log out</button></div>
   <div id="adminLoginBox">
+    <label for="adminEmail">Administrator Gmail</label>
+    <input id="adminEmail" type="email" autocomplete="username" placeholder="Enter authorised administrator Gmail">
     <label for="adminPassword">Administrator password</label>
     <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter administrator password">
     <p class="muted">Only authorised institute administrators should access this area.</p>
@@ -167,6 +169,7 @@ function showResult(r){
 }
 
 let adminPassword = "";
+let adminEmail = "";
 let adminRecords = [];
 $("adminOpenBtn").addEventListener("click",()=>{
   $("adminPanel").classList.remove("hidden");
@@ -177,7 +180,7 @@ $("adminOpenBtn").addEventListener("click",()=>{
 $("adminLoginBtn").addEventListener("click",adminLogin);
 $("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")adminLogin();});
 $("adminLogoutBtn").addEventListener("click",()=>{
-  adminPassword="";adminRecords=[];$("adminPassword").value="";
+  adminPassword="";adminEmail="";adminRecords=[];$("adminPassword").value="";$("adminEmail").value="";
   $("adminContent").classList.add("hidden");$("adminLoginBox").classList.remove("hidden");
   $("adminPanel").classList.add("hidden");$("registration").classList.remove("hidden");
 });
@@ -192,12 +195,14 @@ async function callExamService(payload){
   return result;
 }
 async function adminLogin(){
+  const email=$("adminEmail").value.trim().toLowerCase();
   const pass=$("adminPassword").value;
+  if(!email){$("adminLoginMessage").textContent="Enter the administrator Gmail.";return;}
   if(!pass){$("adminLoginMessage").textContent="Enter the administrator password.";return;}
   $("adminLoginBtn").disabled=true;$("adminLoginMessage").textContent="Verifying access…";
   try{
-    const result=await callExamService({action:"adminDashboard",adminPassword:pass});
-    adminPassword=pass;adminRecords=result.records||[];
+    const result=await callExamService({action:"adminDashboard",adminEmail:email,adminPassword:pass});
+    adminEmail=email;adminPassword=pass;adminRecords=result.records||[];
     $("adminLoginBox").classList.add("hidden");$("adminContent").classList.remove("hidden");
     renderAdminStats();renderAdminTable();
     $("adminRecordMessage").textContent=adminRecords.length+" examination record(s) found.";
